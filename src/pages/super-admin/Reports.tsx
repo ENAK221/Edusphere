@@ -121,7 +121,7 @@ export default function PlatformReports() {
         searchKey="name"
         searchPlaceholder="Rechercher un rapport..."
         filterOptions={filterOptions}
-        defaultView="list"
+        defaultView="grid"
         gridItem={gridItem}
         emptyMessage="Aucun rapport trouvé"
         itemsPerPage={5}

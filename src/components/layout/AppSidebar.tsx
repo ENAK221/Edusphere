@@ -1,12 +1,14 @@
+import React from 'react';
 import { 
   LayoutDashboard, 
-  Building2, 
+  Building2,
   Settings, 
   Users, 
   Users2,
   GraduationCap,
   BookOpen,
   Calendar,
+  CalendarDays,
   FileText,
   MessageSquare,
   Bell,
@@ -21,7 +23,10 @@ import {
   Home,
   LogOut,
   ChevronLeft,
-  User
+  ChevronDown,
+  User,
+  TrendingUp,
+  History
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -32,7 +37,6 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -43,6 +47,7 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 interface NavItem {
   title: string;
@@ -50,21 +55,21 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-interface NavGroup {
-  label: string;
-  items: NavItem[];
+interface NavSection {
+  label?: string;
+  url?: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  isMain?: boolean;
+  items?: NavItem[];
 }
 
-const navigationByRole: Record<UserRole, NavGroup[]> = {
+// Navigation configurations for each role with collapsible sections
+const navigationConfig: Record<UserRole, NavSection[]> = {
   super_admin: [
-    {
-      label: 'Tableau de bord',
-      items: [
-        { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-      ],
-    },
+    { label: 'Dashboard', url: '/dashboard', icon: LayoutDashboard, isMain: true },
     {
       label: 'Gestion',
+      icon: Building2,
       items: [
         { title: 'Écoles', url: '/schools', icon: Building2 },
         { title: 'Modules', url: '/modules', icon: Puzzle },
@@ -73,6 +78,7 @@ const navigationByRole: Record<UserRole, NavGroup[]> = {
     },
     {
       label: 'Analyse',
+      icon: BarChart3,
       items: [
         { title: 'Statistiques', url: '/stats', icon: BarChart3 },
         { title: 'Rapports', url: '/reports', icon: FileText },
@@ -80,38 +86,48 @@ const navigationByRole: Record<UserRole, NavGroup[]> = {
     },
     {
       label: 'Système',
+      icon: Shield,
       items: [
-        { title: 'Sécurité', url: '/logs', icon: Shield },
+        { title: 'Sécurité', url: '/logs', icon: History },
         { title: 'Paramètres', url: '/platform-settings', icon: Settings },
       ],
     },
   ],
   school_admin: [
+    { label: 'Dashboard', url: '/dashboard', icon: LayoutDashboard, isMain: true },
     {
-      label: 'Tableau de bord',
+      label: 'Académie',
+      icon: Calendar,
       items: [
-        { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
+        { title: 'Années scolaires', url: '/academic-years', icon: Calendar },
+        { title: 'Semestres', url: '/semesters', icon: CalendarDays },
+        { title: 'Classes', url: '/classes', icon: School },
+        { title: 'Matières', url: '/subjects', icon: BookOpen },
+        { title: 'Emplois du Temps', url: '/timetables', icon: CalendarDays },
       ],
     },
     {
-      label: 'Académique',
+      label: 'Pédagogie',
+      icon: ClipboardList,
       items: [
-        { title: 'Années scolaires', url: '/academic-years', icon: Calendar },
-        { title: 'Classes', url: '/classes', icon: School },
-        { title: 'Matières', url: '/subjects', icon: BookOpen },
+        { title: 'Devoirs', url: '/school-assignments', icon: ClipboardList },
+        { title: 'Compositions', url: '/school-exams', icon: FileText },
         { title: 'Bulletins', url: '/bulletins', icon: Award },
       ],
     },
     {
       label: 'Utilisateurs',
+      icon: Users,
       items: [
         { title: 'Enseignants', url: '/teachers', icon: Users },
         { title: 'Élèves', url: '/students', icon: GraduationCap },
         { title: 'Parents', url: '/parents', icon: Home },
+        { title: 'Personnel', url: '/staff', icon: UserCog },
       ],
     },
     {
       label: 'Administration',
+      icon: Settings,
       items: [
         { title: 'Rapports', url: '/reports', icon: FileText },
         { title: 'Paramètres', url: '/settings', icon: Settings },
@@ -119,39 +135,44 @@ const navigationByRole: Record<UserRole, NavGroup[]> = {
     },
   ],
   director: [
-    {
-      label: 'Tableau de bord',
-      items: [
-        { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-      ],
-    },
+    { label: 'Dashboard', url: '/dashboard', icon: LayoutDashboard, isMain: true },
     {
       label: 'Pédagogie',
+      icon: School,
       items: [
         { title: 'Classes', url: '/classes', icon: School },
         { title: 'Enseignants', url: '/teachers', icon: Users },
+        { title: 'Devoirs', url: '/school-assignments', icon: ClipboardList },
+        { title: 'Compositions', url: '/school-exams', icon: FileText },
         { title: 'Bulletins', url: '/bulletins', icon: Award },
       ],
     },
     {
-      label: 'Suivi',
+      label: 'Personnel',
+      icon: UserCog,
       items: [
-        { title: 'Statistiques', url: '/stats', icon: BarChart3 },
-        { title: 'Discipline', url: '/discipline', icon: ClipboardList },
+        { title: 'Personnel', url: '/staff', icon: UserCog },
+        { title: 'Élèves', url: '/students', icon: GraduationCap },
+        { title: 'Parents', url: '/parents', icon: Home },
+      ],
+    },
+    {
+      label: 'Suivi',
+      icon: TrendingUp,
+      items: [
+        { title: 'Statistiques', url: '/stats', icon: TrendingUp },
+        { title: 'Rapports', url: '/reports', icon: FileText },
       ],
     },
   ],
   teacher: [
-    {
-      label: 'Tableau de bord',
-      items: [
-        { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-      ],
-    },
+    { label: 'Dashboard', url: '/dashboard', icon: LayoutDashboard, isMain: true },
     {
       label: 'Enseignement',
+      icon: School,
       items: [
         { title: 'Mes classes', url: '/my-classes', icon: School },
+        { title: 'Emploi du Temps', url: '/my-timetable', icon: CalendarDays },
         { title: 'Devoirs', url: '/assignments', icon: ClipboardList },
         { title: 'Compositions', url: '/exams', icon: FileText },
         { title: 'Notes', url: '/grades', icon: Award },
@@ -159,29 +180,27 @@ const navigationByRole: Record<UserRole, NavGroup[]> = {
     },
     {
       label: 'Communication',
+      icon: MessageSquare,
       items: [
         { title: 'Messagerie', url: '/messages', icon: MessageSquare },
       ],
     },
   ],
   student: [
-    {
-      label: 'Tableau de bord',
-      items: [
-        { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-      ],
-    },
+    { label: 'Dashboard', url: '/dashboard', icon: LayoutDashboard, isMain: true },
     {
       label: 'Scolarité',
+      icon: GraduationCap,
       items: [
         { title: 'Devoirs', url: '/my-assignments', icon: ClipboardList },
         { title: 'Mes Notes', url: '/my-grades', icon: Award },
         { title: 'Bulletins', url: '/my-bulletins', icon: FileText },
-        { title: 'Emploi du Temps', url: '/timetable', icon: Calendar },
+        { title: 'Emploi du Temps', url: '/timetable', icon: CalendarDays },
       ],
     },
     {
       label: 'Communication',
+      icon: Bell,
       items: [
         { title: 'Notifications', url: '/notifications', icon: Bell },
         { title: 'Profil', url: '/profile', icon: User },
@@ -189,23 +208,20 @@ const navigationByRole: Record<UserRole, NavGroup[]> = {
     },
   ],
   parent: [
-    {
-      label: 'Tableau de bord',
-      items: [
-        { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-      ],
-    },
+    { label: 'Dashboard', url: '/dashboard', icon: LayoutDashboard, isMain: true },
     {
       label: 'Mes Enfants',
+      icon: Users2,
       items: [
         { title: 'Mes Enfants', url: '/children', icon: Users2 },
         { title: 'Notes', url: '/children-grades', icon: Award },
         { title: 'Bulletins', url: '/children-bulletins', icon: FileText },
-        { title: 'Emploi du Temps', url: '/children-timetable', icon: Calendar },
+        { title: 'Emploi du Temps', url: '/children-timetable', icon: CalendarDays },
       ],
     },
     {
       label: 'Services',
+      icon: CreditCard,
       items: [
         { title: 'Paiements', url: '/payments', icon: CreditCard },
         { title: 'Notifications', url: '/parent-notifications', icon: Bell },
@@ -214,14 +230,10 @@ const navigationByRole: Record<UserRole, NavGroup[]> = {
     },
   ],
   accountant: [
-    {
-      label: 'Tableau de bord',
-      items: [
-        { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-      ],
-    },
+    { label: 'Dashboard', url: '/dashboard', icon: LayoutDashboard, isMain: true },
     {
       label: 'Finances',
+      icon: CreditCard,
       items: [
         { title: 'Paiements', url: '/payments', icon: CreditCard },
         { title: 'Scolarité', url: '/tuition', icon: FileText },
@@ -231,6 +243,15 @@ const navigationByRole: Record<UserRole, NavGroup[]> = {
   ],
 };
 
+// Get default open sections for each role
+const getDefaultOpenSections = (role: UserRole): string[] => {
+  const config = navigationConfig[role];
+  return config
+    .filter(section => section.items && section.items.length > 0)
+    .map(section => section.label!)
+    .filter(Boolean);
+};
+
 export function AppSidebar() {
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -238,9 +259,13 @@ export function AppSidebar() {
   const { state, toggleSidebar } = useSidebar();
   const isCollapsed = state === 'collapsed';
 
+  const [openSections, setOpenSections] = React.useState<string[]>(
+    user ? getDefaultOpenSections(user.role) : []
+  );
+
   if (!user) return null;
 
-  const navigation = navigationByRole[user.role] || [];
+  const navigation = navigationConfig[user.role] || [];
   const initials = `${user.firstName[0]}${user.lastName[0]}`;
 
   const handleNavigation = (url: string) => {
@@ -250,6 +275,112 @@ export function AppSidebar() {
   const handleLogout = () => {
     logout();
     navigate('/login');
+  };
+
+  const toggleSection = (label: string) => {
+    setOpenSections(prev => 
+      prev.includes(label) 
+        ? prev.filter(s => s !== label)
+        : [...prev, label]
+    );
+  };
+
+  const renderNavigation = (navConfig: NavSection[]) => {
+    return navConfig.map((section, index) => {
+      // Main dashboard link
+      if (section.isMain) {
+        return (
+          <SidebarGroup key={index}>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem key={section.url}>
+                  <SidebarMenuButton
+                    onClick={() => handleNavigation(section.url!)}
+                    className={cn(
+                      "w-full transition-all duration-200",
+                      location.pathname === section.url
+                        ? "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary" 
+                        : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    )}
+                    tooltip={isCollapsed ? section.label : undefined}
+                  >
+                    <section.icon className="h-4 w-4" />
+                    {!isCollapsed && <span>{section.label}</span>}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        );
+      }
+
+      // Collapsible section
+      const isOpen = openSections.includes(section.label!);
+      
+      return (
+        <Collapsible 
+          key={section.label} 
+          open={isOpen} 
+          onOpenChange={() => toggleSection(section.label!)}
+          className="group"
+        >
+          <SidebarGroup>
+            {!isCollapsed && (
+              <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium text-sidebar-muted uppercase tracking-wider hover:text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                {section.label}
+                <ChevronDown className={cn("h-3 w-3 transition-transform duration-200", isOpen && "rotate-180")} />
+              </CollapsibleTrigger>
+            )}
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem key={section.label}>
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton
+                      className={cn(
+                        "w-full transition-all duration-200",
+                        "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                      )}
+                      tooltip={isCollapsed ? section.label : undefined}
+                    >
+                      <section.icon className="h-4 w-4" />
+                      {!isCollapsed && (
+                        <>
+                          <span>{section.label}</span>
+                          <ChevronDown className={cn("ml-auto h-3 w-3 transition-transform duration-200", isOpen && "rotate-180")} />
+                        </>
+                      )}
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                </SidebarMenuItem>
+                
+                <CollapsibleContent>
+                  {section.items?.map((item) => {
+                    const isActive = location.pathname === item.url;
+                    return (
+                      <SidebarMenuItem key={item.url}>
+                        <SidebarMenuButton
+                          onClick={() => handleNavigation(item.url)}
+                          className={cn(
+                            "w-full transition-all duration-200 ml-2 pl-6",
+                            isActive 
+                              ? "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary" 
+                              : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                          )}
+                          tooltip={isCollapsed ? item.title : undefined}
+                        >
+                          <item.icon className="h-4 w-4" />
+                          {!isCollapsed && <span>{item.title}</span>}
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </CollapsibleContent>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </Collapsible>
+      );
+    });
   };
 
   return (
@@ -281,40 +412,8 @@ export function AppSidebar() {
         )}
       </SidebarHeader>
 
-      <SidebarContent className="px-2">
-        {navigation.map((group, index) => (
-          <SidebarGroup key={index}>
-            {!isCollapsed && (
-              <SidebarGroupLabel className="text-sidebar-muted text-xs uppercase tracking-wider">
-                {group.label}
-              </SidebarGroupLabel>
-            )}
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {group.items.map((item) => {
-                  const isActive = location.pathname === item.url;
-                  return (
-                    <SidebarMenuItem key={item.url}>
-                      <SidebarMenuButton
-                        onClick={() => handleNavigation(item.url)}
-                        className={cn(
-                          "w-full transition-all duration-200",
-                          isActive 
-                            ? "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary" 
-                            : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                        )}
-                        tooltip={isCollapsed ? item.title : undefined}
-                      >
-                        <item.icon className="h-4 w-4" />
-                        {!isCollapsed && <span>{item.title}</span>}
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+      <SidebarContent className="px-2 overflow-hidden">
+        {renderNavigation(navigation)}
       </SidebarContent>
 
       <SidebarFooter className="p-4">
@@ -350,3 +449,4 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
+

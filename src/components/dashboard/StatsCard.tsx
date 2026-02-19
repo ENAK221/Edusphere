@@ -6,12 +6,13 @@ interface StatsCardProps {
   title: string;
   value: string | number;
   description?: string;
+  subtitle?: string;
   icon: LucideIcon;
   trend?: {
     value: number;
     isPositive: boolean;
   };
-  variant?: 'default' | 'primary' | 'accent' | 'success' | 'info';
+  variant?: 'default' | 'primary' | 'accent' | 'success' | 'info' | 'warning';
   className?: string;
 }
 
@@ -46,12 +47,19 @@ const variantStyles = {
     title: 'text-info/80',
     value: 'text-info',
   },
+  warning: {
+    card: 'bg-warning/10 border-warning/20',
+    icon: 'bg-warning/20 text-warning',
+    title: 'text-warning/80',
+    value: 'text-warning',
+  },
 };
 
 export function StatsCard({ 
   title, 
   value, 
   description, 
+  subtitle,
   icon: Icon, 
   trend, 
   variant = 'default',
@@ -71,6 +79,9 @@ export function StatsCard({
           <p className={cn("text-3xl font-bold tracking-tight", styles.value)}>
             {typeof value === 'number' ? value.toLocaleString('fr-FR') : value}
           </p>
+          {subtitle && (
+            <p className={cn("text-sm", styles.title)}>{subtitle}</p>
+          )}
           {description && (
             <p className={cn("text-sm", styles.title)}>{description}</p>
           )}

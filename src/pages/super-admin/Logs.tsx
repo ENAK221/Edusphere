@@ -169,7 +169,7 @@ export default function PlatformLogs() {
         searchKey="action"
         searchPlaceholder="Rechercher une action..."
         filterOptions={filterOptions}
-        defaultView="list"
+        defaultView="grid"
         gridItem={gridItem}
         emptyMessage="Aucun log trouvé"
         itemsPerPage={5}

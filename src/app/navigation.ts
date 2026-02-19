@@ -88,6 +88,15 @@ export const navigationByRole: Record<UserRole, NavGroup[]> = {
         { title: 'Semestres', url: '/semesters', icon: Clock },
         { title: 'Classes', url: '/classes', icon: School },
         { title: 'Matières', url: '/subjects', icon: BookOpen },
+        { title: 'Emplois du Temps', url: '/timetables', icon: CalendarDays },
+      ],
+    },
+    {
+      label: 'Pédagogie',
+      items: [
+        { title: 'Devoirs', url: '/school-assignments', icon: ClipboardList },
+        { title: 'Compositions', url: '/school-exams', icon: FileText },
+        { title: 'Bulletins', url: '/school-bulletins', icon: Award },
       ],
     },
     {
@@ -140,9 +149,16 @@ export const navigationByRole: Record<UserRole, NavGroup[]> = {
       label: 'Enseignement',
       items: [
         { title: 'Mes Classes', url: '/my-classes', icon: School },
+        { title: 'Emploi du Temps', url: '/my-timetable', icon: CalendarDays },
         { title: 'Devoirs', url: '/assignments', icon: ClipboardList },
         { title: 'Compositions', url: '/exams', icon: FileText },
         { title: 'Notes', url: '/grades', icon: Award },
+      ],
+    },
+    {
+      label: 'Analyse',
+      items: [
+        { title: 'Historique', url: '/history', icon: BarChart3 },
       ],
     },
     {
@@ -163,9 +179,18 @@ export const navigationByRole: Record<UserRole, NavGroup[]> = {
       label: 'Scolarité',
       items: [
         { title: 'Devoirs', url: '/my-assignments', icon: ClipboardList },
+        { title: 'Compositions', url: '/my-exams', icon: FileText },
         { title: 'Mes Notes', url: '/my-grades', icon: Award },
         { title: 'Bulletins', url: '/my-bulletins', icon: BookMarked },
         { title: 'Emploi du Temps', url: '/timetable', icon: CalendarDays },
+      ],
+    },
+    {
+      label: 'Historique',
+      items: [
+        { title: 'Historique', url: '/academic-history', icon: History },
+        { title: 'Présence', url: '/attendance', icon: ClipboardCheck },
+        { title: 'Paiements', url: '/my-payments', icon: Wallet },
       ],
     },
     {
@@ -189,6 +214,7 @@ export const navigationByRole: Record<UserRole, NavGroup[]> = {
         { title: 'Notes', url: '/children-grades', icon: Award },
         { title: 'Bulletins', url: '/children-bulletins', icon: BookMarked },
         { title: 'Emploi du Temps', url: '/children-timetable', icon: CalendarDays },
+        { title: 'Présence', url: '/children-attendance', icon: ClipboardCheck },
       ],
     },
     {
@@ -221,6 +247,7 @@ export const navigationByRole: Record<UserRole, NavGroup[]> = {
 export const mobileNavItems: Record<UserRole, { label: string; icon: React.ComponentType<{ className?: string }>; href: string }[]> = {
   student: [
     { label: 'Accueil', icon: Home, href: '/dashboard' },
+    { label: 'EDT', icon: CalendarDays, href: '/timetable' },
     { label: 'Devoirs', icon: ClipboardList, href: '/my-assignments' },
     { label: 'Notes', icon: Award, href: '/my-grades' },
     { label: 'Profil', icon: User, href: '/profile' },
@@ -228,6 +255,7 @@ export const mobileNavItems: Record<UserRole, { label: string; icon: React.Compo
   parent: [
     { label: 'Accueil', icon: Home, href: '/dashboard' },
     { label: 'Enfants', icon: Users2, href: '/children' },
+    { label: 'EDT', icon: CalendarDays, href: '/children-timetable' },
     { label: 'Paiements', icon: CreditCard, href: '/payments' },
     { label: 'Profil', icon: User, href: '/parent-profile' },
   ],

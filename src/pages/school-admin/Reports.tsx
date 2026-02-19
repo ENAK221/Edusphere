@@ -1,11 +1,26 @@
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { DataList, Column } from '@/components/ui/data-list';
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
   FileText,
   Download,
   Calendar,
-  FileBarChart
+  FileBarChart,
+  Plus,
+  Eye
 } from 'lucide-react';
 
 interface Report {
@@ -13,10 +28,10 @@ interface Report {
   name: string;
   type: string;
   date: string;
-  status: string;
+  status: 'completed' | 'pending' | 'generating';
 }
 
-const reports: Report[] = [
+const initialReports: Report[] = [
   { id: '1', name: 'Rapport Trimestriel - T1', type: 'Académique', date: '15/01/2025', status: 'completed' },
   { id: '2', name: 'Statistiques Élèves', type: 'Statistiques', date: '10/01/2025', status: 'completed' },
   { id: '3', name: 'Bulletins S1', type: 'Bulletins', date: '05/01/2025', status: 'completed' },
@@ -26,6 +41,53 @@ const reports: Report[] = [
 ];
 
 export default function SchoolReports() {
+  const [reports, setReports] = useState<Report[]>(initialReports);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [selectedReport, setSelectedReport] = useState<Report | null>(null);
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    type: '',
+  });
+
+  const handleGenerateReport = () => {
+    const newReport: Report = {
+      id: Date.now().toString(),
+      name: formData.name,
+      type: formData.type,
+      date: new Date().toLocaleDateString('fr-FR'),
+      status: 'generating',
+    };
+    setReports([newReport, ...reports]);
+    setIsAddDialogOpen(false);
+    setFormData({ name: '', type: '' });
+
+    // Simulate report generation
+    setTimeout(() => {
+      setReports(prev => prev.map(r => 
+        r.id === newReport.id ? { ...r, status: 'completed' as const } : r
+      ));
+    }, 3000);
+  };
+
+  const openViewDialog = (report: Report) => {
+    setSelectedReport(report);
+    setIsViewDialogOpen(true);
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return <Badge variant="secondary" className="bg-green-100 text-green-800">Terminé</Badge>;
+      case 'pending':
+        return <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">En attente</Badge>;
+      case 'generating':
+        return <Badge variant="secondary" className="bg-blue-100 text-blue-800">En cours...</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
   const columns: Column<Report>[] = [
     {
       key: 'name',
@@ -57,11 +119,7 @@ export default function SchoolReports() {
     {
       key: 'status',
       label: 'Statut',
-      render: (report) => (
-        <Badge variant={report.status === 'completed' ? 'secondary' : 'outline'}>
-          {report.status === 'completed' ? 'Terminé' : 'En attente'}
-        </Badge>
-      )
+      render: (report) => getStatusBadge(report.status)
     },
   ];
 
@@ -72,6 +130,7 @@ export default function SchoolReports() {
       options: [
         { value: 'completed', label: 'Terminé' },
         { value: 'pending', label: 'En attente' },
+        { value: 'generating', label: 'En cours' },
       ]
     },
     {
@@ -95,9 +154,7 @@ export default function SchoolReports() {
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold truncate">{report.name}</h3>
-          <Badge variant={report.status === 'completed' ? 'secondary' : 'outline'}>
-            {report.status === 'completed' ? 'Terminé' : 'En attente'}
-          </Badge>
+          {getStatusBadge(report.status)}
         </div>
       </div>
       <div className="space-y-1 text-sm">
@@ -110,10 +167,32 @@ export default function SchoolReports() {
           {report.type}
         </span>
       </div>
-      <Button variant="outline" size="sm" className="w-full gap-2">
-        <Download className="h-3 w-3" />
-        Télécharger
-      </Button>
+      <div className="flex gap-2 pt-2">
+        {report.status === 'completed' && (
+          <>
+            <Button variant="outline" size="sm" className="gap-1 flex-1" onClick={() => openViewDialog(report)}>
+              <Eye className="h-3 w-3" />
+              Voir
+            </Button>
+            <Button variant="outline" size="sm" className="gap-1 flex-1">
+              <Download className="h-3 w-3" />
+              Télécharger
+            </Button>
+          </>
+        )}
+        {report.status === 'generating' && (
+          <Button variant="outline" size="sm" className="gap-1 flex-1" disabled>
+            <span className="animate-spin">⏳</span>
+            Génération...
+          </Button>
+        )}
+        {report.status === 'pending' && (
+          <Button variant="outline" size="sm" className="gap-1 flex-1">
+            <FileText className="h-3 w-3" />
+            Générer
+          </Button>
+        )}
+      </div>
     </div>
   );
 
@@ -126,10 +205,82 @@ export default function SchoolReports() {
             Générez et téléchargez des rapports
           </p>
         </div>
-        <Button className="gap-2">
-          <FileText className="h-4 w-4" />
-          Nouveau Rapport
-        </Button>
+        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2">
+              <Plus className="h-4 w-4" />
+              Nouveau Rapport
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle>Générer un nouveau rapport</DialogTitle>
+              <DialogDescription>
+                Sélectionnez le type de rapport à générer
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="reportName">Nom du rapport</Label>
+                <Input 
+                  id="reportName" 
+                  value={formData.name}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  placeholder="Ex: Rapport Mensuel - Janvier 2025"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="reportType">Type de rapport</Label>
+                <Select value={formData.type} onValueChange={(value) => setFormData({...formData, type: value})}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sélectionner un type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Académique">Académique</SelectItem>
+                    <SelectItem value="Statistiques">Statistiques</SelectItem>
+                    <SelectItem value="Bulletins">Bulletins</SelectItem>
+                    <SelectItem value="Présence">Présence</SelectItem>
+                    <SelectItem value="Financier">Financier</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Annuler</Button>
+              <Button onClick={handleGenerateReport} disabled={!formData.name || !formData.type}>
+                Générer le rapport
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* View Report Dialog */}
+        <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>{selectedReport?.name}</DialogTitle>
+              <DialogDescription>
+                Rapport {selectedReport?.type} - Généré le {selectedReport?.date}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4">
+              <div className="p-8 border-2 border-dashed rounded-lg text-center">
+                <FileBarChart className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+                <p className="text-muted-foreground">Aperçu du rapport</p>
+                <p className="text-sm text-muted-foreground mt-2">
+                  Ce rapport contient les données de {selectedReport?.type}
+                </p>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsViewDialogOpen(false)}>Fermer</Button>
+              <Button className="gap-2">
+                <Download className="h-4 w-4" />
+                Télécharger PDF
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <DataList
@@ -146,3 +297,4 @@ export default function SchoolReports() {
     </div>
   );
 }
+

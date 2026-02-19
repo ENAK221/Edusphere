@@ -1,8 +1,10 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "edusphere-central",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "description": "Plateforme de gestion scolaire EduSphere",
+  "author": "EduSphere Team",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

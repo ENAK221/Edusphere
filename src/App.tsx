@@ -38,27 +38,38 @@ const Parents = lazy(() => import("./pages/school-admin/Parents"));
 const SchoolBulletins = lazy(() => import("./pages/school-admin/Bulletins"));
 const SchoolReports = lazy(() => import("./pages/school-admin/Reports"));
 const SchoolSettings = lazy(() => import("./pages/school-admin/Settings"));
+const SchoolAssignments = lazy(() => import("./pages/school-admin/Assignments"));
+const SchoolExams = lazy(() => import("./pages/school-admin/Exams"));
+const SchoolStaff = lazy(() => import("./pages/school-admin/Staff"));
+const Timetables = lazy(() => import("./pages/school-admin/Timetables"));
 
 // Teacher pages
 const MyClasses = lazy(() => import("./pages/teacher/MyClasses"));
+const TeacherTimetable = lazy(() => import("./pages/teacher/Timetable"));
 const Assignments = lazy(() => import("./pages/teacher/Assignments"));
 const Exams = lazy(() => import("./pages/teacher/Exams"));
 const Grades = lazy(() => import("./pages/teacher/Grades"));
 const TeacherMessages = lazy(() => import("./pages/teacher/Messages"));
+const TeacherHistory = lazy(() => import("./pages/teacher/History"));
 
 // Student pages (mobile-first)
 const StudentAssignments = lazy(() => import("./pages/student/Assignments"));
+const StudentExams = lazy(() => import("./pages/student/Exams"));
 const StudentGrades = lazy(() => import("./pages/student/Grades"));
 const StudentBulletins = lazy(() => import("./pages/student/Bulletins"));
 const StudentTimetable = lazy(() => import("./pages/student/Timetable"));
 const StudentNotifications = lazy(() => import("./pages/student/Notifications"));
 const StudentProfile = lazy(() => import("./pages/student/Profile"));
+const StudentAcademicHistory = lazy(() => import("./pages/student/AcademicHistory"));
+const StudentAttendance = lazy(() => import("./pages/student/Attendance"));
+const StudentPayments = lazy(() => import("./pages/student/Payments"));
 
 // Parent pages (mobile-first)
 const Children = lazy(() => import("./pages/parent/Children"));
 const ChildrenGrades = lazy(() => import("./pages/parent/Grades"));
 const ChildrenBulletins = lazy(() => import("./pages/parent/Bulletins"));
 const ChildrenTimetable = lazy(() => import("./pages/parent/Timetable"));
+const ChildrenAttendance = lazy(() => import("./pages/parent/Attendance"));
 const Payments = lazy(() => import("./pages/parent/Payments"));
 const ParentNotifications = lazy(() => import("./pages/parent/Notifications"));
 const ParentProfile = lazy(() => import("./pages/parent/Profile"));
@@ -230,11 +241,36 @@ const App = () => (
                   <AppLayout><SchoolSettings /></AppLayout>
                 </RoleBasedRoute>
               } />
+              <Route path="/school-assignments" element={
+                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                  <AppLayout><SchoolAssignments /></AppLayout>
+                </RoleBasedRoute>
+              } />
+              <Route path="/school-exams" element={
+                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                  <AppLayout><SchoolExams /></AppLayout>
+                </RoleBasedRoute>
+              } />
+              <Route path="/staff" element={
+                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                  <AppLayout><SchoolStaff /></AppLayout>
+                </RoleBasedRoute>
+              } />
+              <Route path="/timetables" element={
+                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                  <AppLayout><Timetables /></AppLayout>
+                </RoleBasedRoute>
+              } />
 
               {/* Teacher routes */}
               <Route path="/my-classes" element={
                 <RoleBasedRoute allowedRoles={['teacher']}>
                   <AppLayout><MyClasses /></AppLayout>
+                </RoleBasedRoute>
+              } />
+              <Route path="/my-timetable" element={
+                <RoleBasedRoute allowedRoles={['teacher']}>
+                  <AppLayout><TeacherTimetable /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/assignments" element={
@@ -257,11 +293,21 @@ const App = () => (
                   <AppLayout><TeacherMessages /></AppLayout>
                 </RoleBasedRoute>
               } />
+              <Route path="/history" element={
+                <RoleBasedRoute allowedRoles={['teacher']}>
+                  <AppLayout><TeacherHistory /></AppLayout>
+                </RoleBasedRoute>
+              } />
 
               {/* Student routes (mobile-first) */}
               <Route path="/my-assignments" element={
                 <RoleBasedRoute allowedRoles={['student']}>
                   <MobileRoute><StudentAssignments /></MobileRoute>
+                </RoleBasedRoute>
+              } />
+              <Route path="/my-exams" element={
+                <RoleBasedRoute allowedRoles={['student']}>
+                  <MobileRoute><StudentExams /></MobileRoute>
                 </RoleBasedRoute>
               } />
               <Route path="/my-grades" element={
@@ -277,6 +323,21 @@ const App = () => (
               <Route path="/timetable" element={
                 <RoleBasedRoute allowedRoles={['student']}>
                   <MobileRoute><StudentTimetable /></MobileRoute>
+                </RoleBasedRoute>
+              } />
+              <Route path="/academic-history" element={
+                <RoleBasedRoute allowedRoles={['student']}>
+                  <MobileRoute><StudentAcademicHistory /></MobileRoute>
+                </RoleBasedRoute>
+              } />
+              <Route path="/attendance" element={
+                <RoleBasedRoute allowedRoles={['student']}>
+                  <MobileRoute><StudentAttendance /></MobileRoute>
+                </RoleBasedRoute>
+              } />
+              <Route path="/my-payments" element={
+                <RoleBasedRoute allowedRoles={['student']}>
+                  <MobileRoute><StudentPayments /></MobileRoute>
                 </RoleBasedRoute>
               } />
               <Route path="/notifications" element={
@@ -311,12 +372,22 @@ const App = () => (
                   <MobileRoute><ChildrenTimetable /></MobileRoute>
                 </RoleBasedRoute>
               } />
+              <Route path="/children-attendance" element={
+                <RoleBasedRoute allowedRoles={['parent']}>
+                  <MobileRoute><ChildrenAttendance /></MobileRoute>
+                </RoleBasedRoute>
+              } />
               <Route path="/payments" element={
                 <RoleBasedRoute allowedRoles={['parent', 'accountant']}>
                   <MobileRoute><Payments /></MobileRoute>
                 </RoleBasedRoute>
               } />
               <Route path="/parent-notifications" element={
+                <RoleBasedRoute allowedRoles={['parent']}>
+                  <MobileRoute><ParentNotifications /></MobileRoute>
+                </RoleBasedRoute>
+              } />
+              <Route path="/notifications" element={
                 <RoleBasedRoute allowedRoles={['parent']}>
                   <MobileRoute><ParentNotifications /></MobileRoute>
                 </RoleBasedRoute>

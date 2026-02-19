@@ -40,7 +40,7 @@ export function DataList<T extends { id: string | number }>({
   searchKey,
   searchPlaceholder = 'Rechercher...',
   filterOptions,
-  defaultView = 'list',
+  defaultView = 'grid',
   gridItem,
   emptyMessage = 'Aucune donnée trouvée',
   itemsPerPage = 10,

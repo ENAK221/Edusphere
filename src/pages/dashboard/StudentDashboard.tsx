@@ -1,67 +1,177 @@
+import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { StatsCard, StatsGrid } from '@/components/dashboard/StatsCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { 
   BookOpen,
   Award,
   ClipboardList,
-  Calendar
+  Calendar,
+  TrendingUp,
+  CheckCircle,
+  Clock,
+  FileText,
+  BarChart3
 } from 'lucide-react';
+
+// Mock data for the student
+const mockStudentData = {
+  class: 'Terminale S1',
+  academicYear: '2024-2025',
+  activeSemester: 'Semestre 2',
+  average: 14.5,
+  ranking: '5ème/35',
+  totalAssignments: 12,
+  completedAssignments: 9,
+  totalExams: 6,
+  passedExams: 5,
+  successRate: 83,
+};
+
+const recentGrades = [
+  { id: '1', subject: 'Mathématiques', grade: 15, max: 20, type: 'Devoir', date: '10/02/2025' },
+  { id: '2', subject: 'Français', grade: 14, max: 20, type: 'Composition', date: '08/02/2025' },
+  { id: '3', subject: 'Physique', grade: 16, max: 20, type: 'Devoir', date: '05/02/2025' },
+  { id: '4', subject: 'Anglais', grade: 17, max: 20, type: 'Oral', date: '03/02/2025' },
+];
+
+const upcomingAssignments = [
+  { id: '1', subject: 'Mathématiques', title: 'Exercices Chapitre 5', dueDate: '15/02/2025', priority: 'high' },
+  { id: '2', subject: 'Français', title: 'Dissertation', dueDate: '18/02/2025', priority: 'medium' },
+  { id: '3', subject: 'Histoire', title: 'Exposé', dueDate: '20/02/2025', priority: 'low' },
+];
+
+const getGradeColor = (grade: number) => {
+  if (grade >= 14) return 'text-success';
+  if (grade >= 10) return 'text-warning';
+  return 'text-destructive';
+};
+
+const getPriorityColor = (priority: string) => {
+  switch (priority) {
+    case 'high': return 'bg-red-100 text-red-700';
+    case 'medium': return 'bg-yellow-100 text-yellow-700';
+    case 'low': return 'bg-green-100 text-green-700';
+    default: return 'bg-gray-100 text-gray-700';
+  }
+};
 
 export default function StudentDashboard() {
   const { user } = useAuth();
-
-  const recentGrades = [
-    { subject: 'Mathématiques', grade: 15, max: 20, type: 'Devoir' },
-    { subject: 'Français', grade: 14, max: 20, type: 'Composition' },
-    { subject: 'Physique', grade: 16, max: 20, type: 'Devoir' },
-    { subject: 'Anglais', grade: 17, max: 20, type: 'Oral' },
-  ];
-
-  const upcomingAssignments = [
-    { subject: 'Mathématiques', title: 'Exercices Chapitre 5', due: 'Lundi' },
-    { subject: 'Français', title: 'Dissertation', due: 'Mercredi' },
-    { subject: 'Histoire', title: 'Exposé', due: 'Vendredi' },
-  ];
+  const [studentData] = useState(mockStudentData);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          Salut, {user?.firstName} 👋
-        </h1>
-        <p className="text-muted-foreground">
-          Bienvenue dans ton espace élève
-        </p>
+      {/* Header with student info */}
+      <div className="flex flex-col md:flex-row md:items-center gap-4 bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl p-4">
+        <Avatar className="h-16 w-16 md:h-20 md:w-20 border-4 border-background shadow-lg">
+          <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-bold">
+            {user?.firstName?.[0]}{user?.lastName?.[0]}
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex-1">
+          <h1 className="text-2xl font-bold tracking-tight">
+            Salut, {user?.firstName} 👋
+          </h1>
+          <p className="text-muted-foreground">
+            Bienvenue dans ton espace élève
+          </p>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <Badge variant="secondary" className="gap-1">
+              <BookOpen className="h-3 w-3" />
+              {studentData.class}
+            </Badge>
+            <Badge variant="outline" className="gap-1">
+              <Calendar className="h-3 w-3" />
+              {studentData.academicYear}
+            </Badge>
+            <Badge className="bg-primary/20 text-primary gap-1">
+              <Clock className="h-3 w-3" />
+              {studentData.activeSemester}
+            </Badge>
+          </div>
+        </div>
       </div>
 
+      {/* Stats Grid - GRID by default */}
       <StatsGrid columns={4}>
         <StatsCard
           title="Moyenne Générale"
-          value="14.5/20"
+          value={`${studentData.average}/20`}
           icon={Award}
           variant="primary"
         />
         <StatsCard
           title="Classement"
-          value="5ème/35"
-          icon={Award}
+          value={studentData.ranking}
+          icon={TrendingUp}
           variant="success"
         />
         <StatsCard
-          title="Devoirs à faire"
-          value={3}
+          title="Devoirs"
+          value={`${studentData.completedAssignments}/${studentData.totalAssignments}`}
+          subtitle="terminés"
           icon={ClipboardList}
           variant="default"
         />
         <StatsCard
-          title="Matières"
-          value={8}
-          icon={BookOpen}
-          variant="default"
+          title="Taux de Réussite"
+          value={`${studentData.successRate}%`}
+          icon={BarChart3}
+          variant={studentData.successRate >= 80 ? 'success' : 'warning'}
         />
       </StatsGrid>
 
+      {/* Additional Stats */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card className="shadow-sm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Compositions</p>
+                <p className="text-2xl font-bold">{studentData.passedExams}/{studentData.totalExams}</p>
+                <p className="text-xs text-muted-foreground">Réussies</p>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                <FileText className="h-6 w-6 text-primary" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="shadow-sm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Matières</p>
+                <p className="text-2xl font-bold">8</p>
+                <p className="text-xs text-muted-foreground">Inscrites</p>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-success/10">
+                <BookOpen className="h-6 w-6 text-success" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="shadow-sm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Absences</p>
+                <p className="text-2xl font-bold">2</p>
+                <p className="text-xs text-muted-foreground">Ce semestre</p>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-warning/10">
+                <Clock className="h-6 w-6 text-warning" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recent Grades and Upcoming Assignments */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="shadow-card">
           <CardHeader>
@@ -72,17 +182,17 @@ export default function StudentDashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {recentGrades.map((grade, i) => (
+              {recentGrades.map((grade) => (
                 <div
-                  key={i}
-                  className="flex items-center justify-between p-4 rounded-lg border"
+                  key={grade.id}
+                  className="flex items-center justify-between p-4 rounded-lg border hover:bg-muted/50 transition-colors cursor-pointer"
                 >
                   <div>
                     <p className="font-medium">{grade.subject}</p>
-                    <p className="text-xs text-muted-foreground">{grade.type}</p>
+                    <p className="text-xs text-muted-foreground">{grade.type} • {grade.date}</p>
                   </div>
                   <div className="text-right">
-                    <span className={`text-lg font-bold ${grade.grade >= 14 ? 'text-success' : grade.grade >= 10 ? 'text-warning' : 'text-destructive'}`}>
+                    <span className={`text-lg font-bold ${getGradeColor(grade.grade)}`}>
                       {grade.grade}
                     </span>
                     <span className="text-muted-foreground">/{grade.max}</span>
@@ -102,18 +212,20 @@ export default function StudentDashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {upcomingAssignments.map((assignment, i) => (
+              {upcomingAssignments.map((assignment) => (
                 <div
-                  key={i}
-                  className="flex items-center justify-between p-4 rounded-lg border hover:bg-muted/50 transition-colors"
+                  key={assignment.id}
+                  className="flex items-center justify-between p-4 rounded-lg border hover:bg-muted/50 transition-colors cursor-pointer"
                 >
                   <div>
                     <p className="font-medium">{assignment.title}</p>
                     <p className="text-xs text-muted-foreground">{assignment.subject}</p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-accent/20 text-accent-foreground text-xs font-medium">
-                    {assignment.due}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getPriorityColor(assignment.priority)}`}>
+                      {assignment.dueDate}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -123,3 +235,4 @@ export default function StudentDashboard() {
     </div>
   );
 }
+
