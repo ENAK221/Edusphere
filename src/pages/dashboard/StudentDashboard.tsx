@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import QRCode from 'react-qr-code';
 import { 
   BookOpen,
   Award,
@@ -14,7 +15,8 @@ import {
   CheckCircle,
   Clock,
   FileText,
-  BarChart3
+  BarChart3,
+  QrCode
 } from 'lucide-react';
 
 // Mock data for the student
@@ -65,8 +67,8 @@ export default function StudentDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header with student info */}
-      <div className="flex flex-col md:flex-row md:items-center gap-4 bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl p-4">
+      {/* Header with student info and QR Code */}
+      <div className="flex flex-col md:flex-row md:items-start gap-4 bg-gradient-to-r from-primary/10 to-primary/5 rounded-xl p-4">
         <Avatar className="h-16 w-16 md:h-20 md:w-20 border-4 border-background shadow-lg">
           <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-bold">
             {user?.firstName?.[0]}{user?.lastName?.[0]}
@@ -94,6 +96,29 @@ export default function StudentDashboard() {
             </Badge>
           </div>
         </div>
+        
+        {/* QR Code Card */}
+        <Card className="shadow-lg bg-white">
+          <CardContent className="p-3">
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <QrCode className="h-3 w-3" />
+                <span>Mon Code</span>
+              </div>
+              <div className="bg-white p-2 rounded-lg border-2 border-primary/20">
+                <QRCode 
+                  value={`EDUSPHERE-${user?.id || 'STUDENT'}-${studentData.class}`}
+                  size={100}
+                  style={{ height: "100px", maxWidth: "100px", width: "100px" }}
+                  viewBox={`0 0 100 100`}
+                />
+              </div>
+              <p className="text-xs font-medium text-primary">
+                {user?.firstName} {user?.lastName?.[0]}.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Stats Grid - GRID by default */}

@@ -15,10 +15,10 @@ import {
   CreditCard,
   BarChart3,
   Shield,
-  Puzzle,
   School,
   UserCog,
   ClipboardList,
+  ClipboardCheck,
   Award,
   Home,
   LogOut,
@@ -26,7 +26,9 @@ import {
   ChevronDown,
   User,
   TrendingUp,
-  History
+  History,
+  UserPlus,
+  BookMarked
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -72,7 +74,6 @@ const navigationConfig: Record<UserRole, NavSection[]> = {
       icon: Building2,
       items: [
         { title: 'Écoles', url: '/schools', icon: Building2 },
-        { title: 'Modules', url: '/modules', icon: Puzzle },
         { title: 'Admins École', url: '/school-admins', icon: UserCog },
       ],
     },
@@ -110,6 +111,7 @@ const navigationConfig: Record<UserRole, NavSection[]> = {
       label: 'Pédagogie',
       icon: ClipboardList,
       items: [
+        { title: 'Cahier de Texte', url: '/school-lesson-logs', icon: BookMarked },
         { title: 'Devoirs', url: '/school-assignments', icon: ClipboardList },
         { title: 'Compositions', url: '/school-exams', icon: FileText },
         { title: 'Bulletins', url: '/bulletins', icon: Award },
@@ -129,6 +131,7 @@ const navigationConfig: Record<UserRole, NavSection[]> = {
       label: 'Administration',
       icon: Settings,
       items: [
+        { title: 'Inscriptions', url: '/enrollments', icon: UserPlus },
         { title: 'Rapports', url: '/reports', icon: FileText },
         { title: 'Paramètres', url: '/settings', icon: Settings },
       ],
@@ -173,6 +176,8 @@ const navigationConfig: Record<UserRole, NavSection[]> = {
       items: [
         { title: 'Mes classes', url: '/my-classes', icon: School },
         { title: 'Emploi du Temps', url: '/my-timetable', icon: CalendarDays },
+        { title: 'Cahier de Texte', url: '/lesson-logs', icon: BookMarked },
+        { title: 'Présences', url: '/teacher-attendance', icon: ClipboardCheck },
         { title: 'Devoirs', url: '/assignments', icon: ClipboardList },
         { title: 'Compositions', url: '/exams', icon: FileText },
         { title: 'Notes', url: '/grades', icon: Award },
@@ -235,7 +240,7 @@ const navigationConfig: Record<UserRole, NavSection[]> = {
       label: 'Finances',
       icon: CreditCard,
       items: [
-        { title: 'Paiements', url: '/payments', icon: CreditCard },
+        { title: 'Paiements', url: '/accountant-payments', icon: CreditCard },
         { title: 'Scolarité', url: '/tuition', icon: FileText },
         { title: 'Rapports', url: '/financial-reports', icon: BarChart3 },
       ],

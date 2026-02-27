@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { mockSchools } from '@/data/mockSchools';
-import { School, SchoolType, SchoolStatus, SubscriptionPlan, schoolTypeLabels, schoolStatusLabels, planLabels, planColors } from '@/types/school';
+import { School, SchoolType, SchoolStatus, schoolTypeLabels, schoolStatusLabels } from '@/types/school';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -52,7 +52,8 @@ import {
   ToggleLeft,
   ToggleRight,
   User,
-  Lock
+  Lock,
+  Calendar
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -61,7 +62,7 @@ export default function Schools() {
   const [selectedSchool, setSelectedSchool] = useState<School | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   
-  // Create School Modal
+  // Create/Edit School Modal
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newSchool, setNewSchool] = useState({
     // School Info
@@ -70,7 +71,6 @@ export default function Schools() {
     city: '',
     country: 'Sénégal',
     address: '',
-    plan: 'basic' as SubscriptionPlan,
     // Admin Info
     adminName: '',
     adminEmail: '',
@@ -82,9 +82,8 @@ export default function Schools() {
     brandingLogo: null as string | null,
   });
   
-  // Edit School Modal
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [editingSchool, setEditingSchool] = useState<School | null>(null);
+  // Store editing school ID
+  const [editingSchoolId, setEditingSchoolId] = useState<string | null>(null);
   
   // Delete Confirmation Modal
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -108,8 +107,23 @@ export default function Schools() {
   };
 
   const handleEditSchool = (school: School) => {
-    setEditingSchool(school);
-    setIsEditOpen(true);
+    // Pré-remplir les données de l'école à modifier
+    setNewSchool({
+      name: school.name,
+      type: school.type,
+      city: school.city,
+      country: school.country,
+      address: school.address || '',
+      adminName: '', // Note: l'admin n'est pas stocké séparément dans le type School
+      adminEmail: school.adminEmail,
+      adminPhone: school.phone || '',
+      brandingColor: '#3b82f6',
+      brandingSecondaryColor: '#10b981',
+      brandingSlogan: '',
+      brandingLogo: school.logo || null,
+    });
+    setEditingSchoolId(school.id);
+    setIsCreateOpen(true);
     setIsDetailOpen(false);
   };
 
@@ -135,49 +149,75 @@ export default function Schools() {
   };
 
   const handleCreateSchool = () => {
-    // Mock creation - in real app this would call API
-    const newSchoolData: School = {
-      id: `school-${Date.now()}`,
-      name: newSchool.name,
-      type: newSchool.type,
-      status: 'pending',
-      plan: newSchool.plan,
-      city: newSchool.city,
-      country: newSchool.country,
-      email: newSchool.adminEmail,
-      phone: newSchool.adminPhone,
-      address: newSchool.address,
-      adminEmail: newSchool.adminEmail,
-      logo: newSchool.brandingLogo || undefined,
-      studentCount: 0,
-      teacherCount: 0,
-      createdAt: new Date().toISOString().split('T')[0],
-      modules: [],
-    };
-    setSchools([...schools, newSchoolData]);
-    setIsCreateOpen(false);
-    setNewSchool({
-      name: '',
-      type: 'private',
-      city: '',
-      country: 'Sénégal',
-      address: '',
-      plan: 'basic',
-      adminName: '',
-      adminEmail: '',
-      adminPhone: '',
-      brandingColor: '#3b82f6',
-      brandingSecondaryColor: '#10b981',
-      brandingSlogan: '',
-      brandingLogo: null,
-    });
-  };
-
-  const handleUpdateSchool = () => {
-    if (editingSchool) {
-      setSchools(schools.map(s => s.id === editingSchool.id ? editingSchool : s));
-      setIsEditOpen(false);
-      setEditingSchool(null);
+    if (editingSchoolId) {
+      // Mode modification - mettre à jour l'école existante
+      setSchools(schools.map(s => {
+        if (s.id === editingSchoolId) {
+          return {
+            ...s,
+            name: newSchool.name,
+            type: newSchool.type,
+            city: newSchool.city,
+            country: newSchool.country,
+            address: newSchool.address,
+            email: newSchool.adminEmail,
+            phone: newSchool.adminPhone,
+            adminEmail: newSchool.adminEmail,
+            logo: newSchool.brandingLogo || undefined,
+          };
+        }
+        return s;
+      }));
+      setIsCreateOpen(false);
+      setEditingSchoolId(null);
+      setNewSchool({
+        name: '',
+        type: 'private',
+        city: '',
+        country: 'Sénégal',
+        address: '',
+        adminName: '',
+        adminEmail: '',
+        adminPhone: '',
+        brandingColor: '#3b82f6',
+        brandingSecondaryColor: '#10b981',
+        brandingSlogan: '',
+        brandingLogo: null,
+      });
+    } else {
+      // Mode création - créer une nouvelle école
+      const newSchoolData: School = {
+        id: `school-${Date.now()}`,
+        name: newSchool.name,
+        type: newSchool.type,
+        status: 'pending',
+        city: newSchool.city,
+        country: newSchool.country,
+        email: newSchool.adminEmail,
+        phone: newSchool.adminPhone,
+        address: newSchool.address,
+        adminEmail: newSchool.adminEmail,
+        logo: newSchool.brandingLogo || undefined,
+        studentCount: 0,
+        teacherCount: 0,
+        createdAt: new Date().toISOString().split('T')[0],
+      };
+      setSchools([...schools, newSchoolData]);
+      setIsCreateOpen(false);
+      setNewSchool({
+        name: '',
+        type: 'private',
+        city: '',
+        country: 'Sénégal',
+        address: '',
+        adminName: '',
+        adminEmail: '',
+        adminPhone: '',
+        brandingColor: '#3b82f6',
+        brandingSecondaryColor: '#10b981',
+        brandingSlogan: '',
+        brandingLogo: null,
+      });
     }
   };
 
@@ -253,15 +293,6 @@ export default function Schools() {
       label: 'Enseignants', 
       sortable: true,
       render: (school) => <span className="font-medium">{school.teacherCount}</span>
-    },
-    { 
-      key: 'plan', 
-      label: 'Plan', 
-      render: (school) => (
-        <Badge variant="outline" className={cn(planColors[school.plan], "text-xs")}>
-          {planLabels[school.plan]}
-        </Badge>
-      )
     },
     { 
       key: 'status', 
@@ -346,15 +377,6 @@ export default function Schools() {
         { value: 'private', label: 'Privé' },
         { value: 'international', label: 'International' },
       ]
-    },
-    {
-      key: 'plan',
-      label: 'Plan',
-      options: [
-        { value: 'basic', label: 'Basic' },
-        { value: 'premium', label: 'Premium' },
-        { value: 'enterprise', label: 'Enterprise' },
-      ]
     }
   ];
 
@@ -382,9 +404,6 @@ export default function Schools() {
       </div>
 
       <div className="flex items-center gap-2 pt-2">
-        <Badge variant="outline" className={cn(planColors[school.plan], "text-xs")}>
-          {planLabels[school.plan]}
-        </Badge>
         <Badge
           className={cn(
             "text-xs ml-auto",
@@ -445,6 +464,17 @@ export default function Schools() {
               Activer
             </>
           )}
+        </Button>
+      </div>
+      <div className="flex gap-2">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          className="flex-1 text-destructive"
+          onClick={() => handleDeleteSchool(school)}
+        >
+          <Trash2 className="h-3 w-3 mr-1" />
+          Supprimer
         </Button>
       </div>
     </div>
@@ -521,7 +551,7 @@ export default function Schools() {
         searchKey="name"
         searchPlaceholder="Rechercher une école..."
         filterOptions={filterOptions}
-        defaultView="grid"
+        defaultView="list"
         gridItem={gridItem}
         emptyMessage="Aucune école trouvée"
         itemsPerPage={8}
@@ -532,83 +562,112 @@ export default function Schools() {
         <DialogContent className="max-w-2xl">
           {selectedSchool && (
             <>
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-lg">
-                    {selectedSchool.name.charAt(0)}
+              {/* Header avec logo et infos principales */}
+              <div className="relative">
+                <div className="h-32 rounded-t-lg bg-gradient-to-r from-primary to-primary/70 flex items-center justify-center">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-lg">
+                    <span className="text-4xl font-bold text-primary">{selectedSchool.name.charAt(0)}</span>
                   </div>
-                  <div>
-                    <span>{selectedSchool.name}</span>
-                    <p className="text-sm font-normal text-muted-foreground mt-1">
-                      {schoolTypeLabels[selectedSchool.type]} • {selectedSchool.city}, {selectedSchool.country}
-                    </p>
-                  </div>
-                </DialogTitle>
-              </DialogHeader>
+                </div>
+                <div className="absolute -bottom-10 left-6">
+                  <Badge
+                    className={cn(
+                      "text-xs px-3 py-1",
+                      selectedSchool.status === 'active' && 'bg-green-500',
+                      selectedSchool.status === 'suspended' && 'bg-red-500',
+                      selectedSchool.status === 'pending' && 'bg-yellow-500'
+                    )}
+                  >
+                    {schoolStatusLabels[selectedSchool.status]}
+                  </Badge>
+                </div>
+              </div>
               
-              <div className="space-y-6 pt-4">
-                {/* Stats */}
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="p-4 rounded-lg bg-muted/50 text-center">
-                    <p className="text-2xl font-bold text-primary">{selectedSchool.studentCount}</p>
+              <div className="pt-14 pb-4">
+                <div className="text-center mb-6">
+                  <h2 className="text-3xl font-bold">{selectedSchool.name}</h2>
+                  <p className="text-muted-foreground text-lg">{schoolTypeLabels[selectedSchool.type]}</p>
+                </div>
+
+                {/* Statistiques */}
+                <div className="grid grid-cols-3 gap-4 mb-6">
+                  <div className="p-4 rounded-lg bg-primary/5 text-center border border-primary/10">
+                    <p className="text-2xl font-bold text-primary">{selectedSchool.studentCount.toLocaleString()}</p>
                     <p className="text-xs text-muted-foreground">Élèves</p>
                   </div>
-                  <div className="p-4 rounded-lg bg-muted/50 text-center">
+                  <div className="p-4 rounded-lg bg-primary/5 text-center border border-primary/10">
                     <p className="text-2xl font-bold text-primary">{selectedSchool.teacherCount}</p>
                     <p className="text-xs text-muted-foreground">Enseignants</p>
                   </div>
-                  <div className="p-4 rounded-lg bg-muted/50 text-center">
-                    <p className="text-2xl font-bold text-primary">
-                      {selectedSchool.modules.filter(m => m.enabled).length}
-                    </p>
-                    <p className="text-xs text-muted-foreground">Modules Actifs</p>
+                  <div className="p-4 rounded-lg bg-primary/5 text-center border border-primary/10">
+                    <p className="text-2xl font-bold text-primary">{selectedSchool.studentCount > 0 ? Math.round(selectedSchool.studentCount / 30) : 0}</p>
+                    <p className="text-xs text-muted-foreground">Classes</p>
                   </div>
                 </div>
 
-                {/* Modules */}
-                <div>
-                  <h4 className="font-semibold mb-3">Modules Activés</h4>
-                  <div className="grid grid-cols-2 gap-2">
-                    {selectedSchool.modules.map((module) => (
-                      <div
-                        key={module.id}
-                        className={cn(
-                          "flex items-center justify-between p-3 rounded-lg border",
-                          module.enabled ? "bg-success/5 border-success/20" : "bg-muted/30"
-                        )}
-                      >
-                        <span className="text-sm">{module.name}</span>
-                        <span className={cn(
-                          "text-xs px-2 py-0.5 rounded-full",
-                          module.enabled 
-                            ? "bg-success/20 text-success" 
-                            : "bg-muted text-muted-foreground"
-                        )}>
-                          {module.enabled ? 'Actif' : 'Inactif'}
-                        </span>
-                      </div>
-                    ))}
+                {/* Informations détaillées */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-3 p-4 rounded-lg bg-muted/50">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                      <MapPin className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Adresse</p>
+                      <p className="text-sm font-medium">{selectedSchool.address}, {selectedSchool.city}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3 p-4 rounded-lg bg-muted/50">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                      <Mail className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Email</p>
+                      <p className="text-sm font-medium">{selectedSchool.email}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3 p-4 rounded-lg bg-muted/50">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                      <Phone className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Téléphone</p>
+                      <p className="text-sm font-medium">{selectedSchool.phone || 'Non spécifié'}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3 p-4 rounded-lg bg-muted/50">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                      <User className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Administrateur</p>
+                      <p className="text-sm font-medium">{selectedSchool.adminEmail}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3 p-4 rounded-lg bg-muted/50 col-span-2">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                      <Calendar className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Date de création</p>
+                      <p className="text-sm font-medium">{selectedSchool.createdAt ? new Date(selectedSchool.createdAt).toLocaleDateString('fr-FR') : 'Non spécifiée'}</p>
+                    </div>
                   </div>
                 </div>
 
-                {/* Contact */}
-                <div>
-                  <h4 className="font-semibold mb-3">Contact</h4>
-                  <div className="space-y-2 text-sm">
-                    <p><span className="text-muted-foreground">Email:</span> {selectedSchool.email}</p>
-                    <p><span className="text-muted-foreground">Téléphone:</span> {selectedSchool.phone}</p>
-                    <p><span className="text-muted-foreground">Adresse:</span> {selectedSchool.address}</p>
-                    <p><span className="text-muted-foreground">Admin:</span> {selectedSchool.adminEmail}</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3 pt-4 border-t">
-                  <Button className="flex-1">
-                    <Eye className="mr-2 h-4 w-4" />
+                {/* Boutons d'action */}
+                <div className="flex gap-4 mt-8 pt-4 border-t">
+                  <Button className="flex-1 h-12 text-lg" onClick={() => {
+                    setIsDetailOpen(false);
+                  }}>
+                    <Eye className="mr-2 h-5 w-5" />
                     Accéder à l'école
                   </Button>
-                  <Button variant="outline" onClick={() => handleEditSchool(selectedSchool)}>
-                    <Edit className="mr-2 h-4 w-4" />
+                  <Button variant="outline" className="flex-1 h-12 text-lg" onClick={() => handleEditSchool(selectedSchool)}>
+                    <Edit className="mr-2 h-5 w-5" />
                     Modifier
                   </Button>
                 </div>
@@ -618,13 +677,35 @@ export default function Schools() {
         </DialogContent>
       </Dialog>
 
-      {/* Create School Modal */}
-      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+      {/* Create/Edit School Modal */}
+      <Dialog open={isCreateOpen} onOpenChange={(open) => {
+        setIsCreateOpen(open);
+        if (!open) {
+          // Reset form when closing
+          setEditingSchoolId(null);
+          setNewSchool({
+            name: '',
+            type: 'private',
+            city: '',
+            country: 'Sénégal',
+            address: '',
+            adminName: '',
+            adminEmail: '',
+            adminPhone: '',
+            brandingColor: '#3b82f6',
+            brandingSecondaryColor: '#10b981',
+            brandingSlogan: '',
+            brandingLogo: null,
+          });
+        }
+      }}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Créer une nouvelle école</DialogTitle>
+            <DialogTitle>{editingSchoolId ? 'Modifier l\'école' : 'Créer une nouvelle école'}</DialogTitle>
             <DialogDescription>
-              Créez une nouvelle école et son administrateur en 3 étapes.
+              {editingSchoolId 
+                ? 'Modifiez les informations de l\'école et son administrateur en 3 étapes.'
+                : 'Créez une nouvelle école et son administrateur en 3 étapes.'}
             </DialogDescription>
           </DialogHeader>
           
@@ -646,7 +727,7 @@ export default function Schools() {
 
             {/* Level 1: School Info */}
             <TabsContent value="school" className="space-y-4 py-4">
-              <div className="grid gap-4">
+                <div className="grid gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="name">Nom de l'école *</Label>
                   <Input
@@ -656,44 +737,25 @@ export default function Schools() {
                     placeholder="Nom de l'école"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="type">Type</Label>
-                    <Select
-                      value={newSchool.type}
-                      onValueChange={(value) => setNewSchool({ ...newSchool, type: value as SchoolType })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="public">Public</SelectItem>
-                        <SelectItem value="private">Privé</SelectItem>
-                        <SelectItem value="college">Collège</SelectItem>
-                        <SelectItem value="lycee">Lycée</SelectItem>
-                        <SelectItem value="university">Université</SelectItem>
-                        <SelectItem value="institute">Institut</SelectItem>
-                        <SelectItem value="coranic">École Coranique</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="plan">Plan</Label>
-                    <Select
-                      value={newSchool.plan}
-                      onValueChange={(value) => setNewSchool({ ...newSchool, plan: value as SubscriptionPlan })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="free">Gratuit</SelectItem>
-                        <SelectItem value="basic">Basique</SelectItem>
-                        <SelectItem value="premium">Premium</SelectItem>
-                        <SelectItem value="enterprise">Entreprise</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="type">Type</Label>
+                  <Select
+                    value={newSchool.type}
+                    onValueChange={(value) => setNewSchool({ ...newSchool, type: value as SchoolType })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="public">Public</SelectItem>
+                      <SelectItem value="private">Privé</SelectItem>
+                      <SelectItem value="college">Collège</SelectItem>
+                      <SelectItem value="lycee">Lycée</SelectItem>
+                      <SelectItem value="university">Université</SelectItem>
+                      <SelectItem value="institute">Institut</SelectItem>
+                      <SelectItem value="coranic">École Coranique</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="grid gap-2">
@@ -929,128 +991,7 @@ export default function Schools() {
           <div className="flex justify-end gap-3 pt-4 border-t">
             <Button variant="outline" onClick={() => setIsCreateOpen(false)}>Annuler</Button>
             <Button onClick={handleCreateSchool} disabled={!newSchool.name || !newSchool.adminEmail || !newSchool.adminName}>
-              Créer l'école
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit School Modal */}
-      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Modifier l'école</DialogTitle>
-            <DialogDescription>
-              Modifiez les informations de l'école.
-            </DialogDescription>
-          </DialogHeader>
-          {editingSchool && (
-            <div className="grid gap-4 py-4 max-h-[60vh] overflow-y-auto">
-              <div className="grid gap-2">
-                <Label htmlFor="edit-name">Nom de l'école</Label>
-                <Input
-                  id="edit-name"
-                  value={editingSchool.name}
-                  onChange={(e) => setEditingSchool({ ...editingSchool, name: e.target.value })}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="edit-type">Type</Label>
-                  <Select
-                    value={editingSchool.type}
-                    onValueChange={(value) => setEditingSchool({ ...editingSchool, type: value as SchoolType })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="public">Public</SelectItem>
-                      <SelectItem value="private">Privé</SelectItem>
-                      <SelectItem value="college">Collège</SelectItem>
-                      <SelectItem value="lycee">Lycée</SelectItem>
-                      <SelectItem value="university">Université</SelectItem>
-                      <SelectItem value="institute">Institut</SelectItem>
-                      <SelectItem value="coranic">École Coranique</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="edit-plan">Plan</Label>
-                  <Select
-                    value={editingSchool.plan}
-                    onValueChange={(value) => setEditingSchool({ ...editingSchool, plan: value as SubscriptionPlan })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="free">Gratuit</SelectItem>
-                      <SelectItem value="basic">Basique</SelectItem>
-                      <SelectItem value="premium">Premium</SelectItem>
-                      <SelectItem value="enterprise">Entreprise</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="edit-city">Ville</Label>
-                  <Input
-                    id="edit-city"
-                    value={editingSchool.city}
-                    onChange={(e) => setEditingSchool({ ...editingSchool, city: e.target.value })}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="edit-country">Pays</Label>
-                  <Input
-                    id="edit-country"
-                    value={editingSchool.country}
-                    onChange={(e) => setEditingSchool({ ...editingSchool, country: e.target.value })}
-                  />
-                </div>
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="edit-address">Adresse</Label>
-                <Input
-                  id="edit-address"
-                  value={editingSchool.address || ''}
-                  onChange={(e) => setEditingSchool({ ...editingSchool, address: e.target.value })}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="edit-email">Email</Label>
-                <Input
-                  id="edit-email"
-                  type="email"
-                  value={editingSchool.email}
-                  onChange={(e) => setEditingSchool({ ...editingSchool, email: e.target.value })}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="edit-phone">Téléphone</Label>
-                <Input
-                  id="edit-phone"
-                  value={editingSchool.phone || ''}
-                  onChange={(e) => setEditingSchool({ ...editingSchool, phone: e.target.value })}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="edit-adminEmail">Email de l'administrateur</Label>
-                <Input
-                  id="edit-adminEmail"
-                  type="email"
-                  value={editingSchool.adminEmail}
-                  onChange={(e) => setEditingSchool({ ...editingSchool, adminEmail: e.target.value })}
-                />
-              </div>
-            </div>
-          )}
-          <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setIsEditOpen(false)}>Annuler</Button>
-            <Button onClick={handleUpdateSchool} disabled={!editingSchool?.name || !editingSchool?.email}>
-              Enregistrer
+              {editingSchoolId ? 'Enregistrer' : 'Créer l\'école'}
             </Button>
           </div>
         </DialogContent>

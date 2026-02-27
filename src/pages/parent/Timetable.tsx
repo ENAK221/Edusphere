@@ -26,8 +26,8 @@ interface Child {
 }
 
 const mockChildren: Child[] = [
-  { id: '1', name: 'Oumar Fall', classId: '1' },
-  { id: '2', name: 'Aïssatou Fall', classId: '3' },
+  { id: '1', name: 'Oumar Fall', classId: 'c10' },
+  { id: '2', name: 'Aïssatou Fall', classId: 'c11' },
 ];
 
 export default function ChildrenTimetable() {

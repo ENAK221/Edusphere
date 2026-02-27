@@ -15,7 +15,6 @@ interface AppLayoutProps {
 const routeTitles: Record<string, string> = {
   '/dashboard': 'Tableau de bord',
   '/schools': 'Gestion des Écoles',
-  '/modules': 'Gestion des Modules',
   '/school-admins': 'Admins École',
   '/stats': 'Statistiques',
   '/reports': 'Rapports',
@@ -30,6 +29,8 @@ const routeTitles: Record<string, string> = {
   '/parents': 'Parents',
   '/school-assignments': 'Devoirs',
   '/school-exams': 'Compositions',
+  '/school-lesson-logs': 'Cahier de Texte',
+  '/enrollments': 'Inscriptions',
   '/staff': 'Personnel Administratif',
   '/timetables': 'Emplois du Temps',
   '/assignments': 'Devoirs',
@@ -37,6 +38,8 @@ const routeTitles: Record<string, string> = {
   '/grades': 'Notes',
   '/bulletins': 'Bulletins',
   '/my-classes': 'Mes Classes',
+  '/lesson-logs': 'Cahier de Texte',
+  '/teacher-attendance': 'Présences',
   '/my-assignments': 'Mes Devoirs',
   '/my-grades': 'Mes Notes',
   '/my-bulletins': 'Mes Bulletins',
@@ -53,6 +56,10 @@ const routeTitles: Record<string, string> = {
   '/profile': 'Mon Profil',
   '/logs': 'Logs & Audit',
   '/platform-settings': 'Paramètres Plateforme',
+  '/accountant-payments': 'Paiements',
+  '/tuition': 'Scolarité',
+  '/financial-reports': 'Rapports Financiers',
+  '/history': 'Historique',
 };
 
 export function AppLayout({ children }: AppLayoutProps) {

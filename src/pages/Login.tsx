@@ -30,6 +30,7 @@ const roleIcons: Record<UserRole, React.ComponentType<{ className?: string }>> =
 const demoRoles: UserRole[] = [
   'super_admin',
   'school_admin', 
+  'accountant',
   'teacher',
   'student',
   'parent',

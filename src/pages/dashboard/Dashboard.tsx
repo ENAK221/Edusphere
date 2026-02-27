@@ -4,6 +4,7 @@ import SchoolAdminDashboard from './SchoolAdminDashboard';
 import TeacherDashboard from './TeacherDashboard';
 import StudentDashboard from './StudentDashboard';
 import ParentDashboard from './ParentDashboard';
+import AccountantDashboard from './AccountantDashboard';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -23,7 +24,7 @@ export default function Dashboard() {
     case 'parent':
       return <ParentDashboard />;
     case 'accountant':
-      return <SchoolAdminDashboard />; // Reuse for now
+      return <AccountantDashboard />;
     default:
       return <SuperAdminDashboard />;
   }

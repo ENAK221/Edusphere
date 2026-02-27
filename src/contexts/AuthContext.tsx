@@ -28,15 +28,6 @@ const mockUsers: Record<UserRole, User> = {
     schoolId: 'school-1',
     schoolName: 'Lycée National',
   },
-  director: {
-    id: '3',
-    email: 'directeur@lycee-national.sn',
-    firstName: 'Ibrahima',
-    lastName: 'Ndiaye',
-    role: 'director',
-    schoolId: 'school-1',
-    schoolName: 'Lycée National',
-  },
   teacher: {
     id: '4',
     email: 'prof@lycee-national.sn',

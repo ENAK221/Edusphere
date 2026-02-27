@@ -15,7 +15,6 @@ interface AppLayoutProps {
 const routeTitles: Record<string, string> = {
   '/dashboard': 'Tableau de bord',
   '/schools': 'Gestion des Écoles',
-  '/modules': 'Gestion des Modules',
   '/school-admins': 'Admins École',
   '/stats': 'Statistiques',
   '/reports': 'Rapports',
@@ -30,6 +29,7 @@ const routeTitles: Record<string, string> = {
   '/parents': 'Parents',
   '/school-assignments': 'Devoirs',
   '/school-exams': 'Compositions',
+  '/enrollments': 'Inscriptions',
   '/timetables': 'Emplois du Temps',
   '/assignments': 'Devoirs',
   '/exams': 'Compositions',

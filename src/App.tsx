@@ -20,7 +20,6 @@ const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
 
 // Super Admin pages
 const Schools = lazy(() => import("./pages/Schools"));
-const Modules = lazy(() => import("./pages/super-admin/Modules"));
 const SchoolAdmins = lazy(() => import("./pages/super-admin/SchoolAdmins"));
 const PlatformStats = lazy(() => import("./pages/super-admin/Stats"));
 const PlatformReports = lazy(() => import("./pages/super-admin/Reports"));
@@ -42,10 +41,15 @@ const SchoolAssignments = lazy(() => import("./pages/school-admin/Assignments"))
 const SchoolExams = lazy(() => import("./pages/school-admin/Exams"));
 const SchoolStaff = lazy(() => import("./pages/school-admin/Staff"));
 const Timetables = lazy(() => import("./pages/school-admin/Timetables"));
+const Enrollments = lazy(() => import("./pages/school-admin/Enrollments"));
+const SchoolLessonLogs = lazy(() => import("./pages/school-admin/LessonLogs"));
+const SchoolAttendance = lazy(() => import("./pages/school-admin/Attendance"));
 
 // Teacher pages
 const MyClasses = lazy(() => import("./pages/teacher/MyClasses"));
 const TeacherTimetable = lazy(() => import("./pages/teacher/Timetable"));
+const LessonLogs = lazy(() => import("./pages/teacher/LessonLogs"));
+const TeacherAttendance = lazy(() => import("./pages/teacher/Attendance"));
 const Assignments = lazy(() => import("./pages/teacher/Assignments"));
 const Exams = lazy(() => import("./pages/teacher/Exams"));
 const Grades = lazy(() => import("./pages/teacher/Grades"));
@@ -73,6 +77,11 @@ const ChildrenAttendance = lazy(() => import("./pages/parent/Attendance"));
 const Payments = lazy(() => import("./pages/parent/Payments"));
 const ParentNotifications = lazy(() => import("./pages/parent/Notifications"));
 const ParentProfile = lazy(() => import("./pages/parent/Profile"));
+
+// Accountant pages
+const AccountantPayments = lazy(() => import("./pages/accountant/Payments"));
+const AccountantTuition = lazy(() => import("./pages/accountant/Tuition"));
+const AccountantReports = lazy(() => import("./pages/accountant/Reports"));
 
 const queryClient = new QueryClient();
 
@@ -164,23 +173,18 @@ const App = () => (
                   <AppLayout><Schools /></AppLayout>
                 </RoleBasedRoute>
               } />
-              <Route path="/modules" element={
-                <RoleBasedRoute allowedRoles={['super_admin']}>
-                  <AppLayout><Modules /></AppLayout>
-                </RoleBasedRoute>
-              } />
               <Route path="/school-admins" element={
                 <RoleBasedRoute allowedRoles={['super_admin']}>
                   <AppLayout><SchoolAdmins /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/stats" element={
-                <RoleBasedRoute allowedRoles={['super_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['super_admin']}>
                   <AppLayout><PlatformStats /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/reports" element={
-                <RoleBasedRoute allowedRoles={['super_admin', 'school_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['super_admin', 'school_admin']}>
                   <AppLayout><PlatformReports /></AppLayout>
                 </RoleBasedRoute>
               } />
@@ -207,7 +211,7 @@ const App = () => (
                 </RoleBasedRoute>
               } />
               <Route path="/classes" element={
-                <RoleBasedRoute allowedRoles={['school_admin', 'director', 'teacher']}>
+                <RoleBasedRoute allowedRoles={['school_admin', 'teacher']}>
                   <AppLayout><Classes /></AppLayout>
                 </RoleBasedRoute>
               } />
@@ -217,48 +221,63 @@ const App = () => (
                 </RoleBasedRoute>
               } />
               <Route path="/teachers" element={
-                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['school_admin']}>
                   <AppLayout><Teachers /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/students" element={
-                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['school_admin']}>
                   <AppLayout><Students /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/parents" element={
-                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['school_admin']}>
                   <AppLayout><Parents /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/bulletins" element={
-                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['school_admin']}>
                   <AppLayout><SchoolBulletins /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/settings" element={
-                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['school_admin']}>
                   <AppLayout><SchoolSettings /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/school-assignments" element={
-                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['school_admin']}>
                   <AppLayout><SchoolAssignments /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/school-exams" element={
-                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['school_admin']}>
                   <AppLayout><SchoolExams /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/staff" element={
-                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['school_admin']}>
                   <AppLayout><SchoolStaff /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/timetables" element={
-                <RoleBasedRoute allowedRoles={['school_admin', 'director']}>
+                <RoleBasedRoute allowedRoles={['school_admin']}>
                   <AppLayout><Timetables /></AppLayout>
+                </RoleBasedRoute>
+              } />
+              <Route path="/enrollments" element={
+                <RoleBasedRoute allowedRoles={['school_admin']}>
+                  <AppLayout><Enrollments /></AppLayout>
+                </RoleBasedRoute>
+              } />
+<Route path="/school-lesson-logs" element={
+                <RoleBasedRoute allowedRoles={['school_admin']}>
+                  <AppLayout><SchoolLessonLogs /></AppLayout>
+                </RoleBasedRoute>
+              } />
+              <Route path="/school-attendance" element={
+                <RoleBasedRoute allowedRoles={['school_admin']}>
+                  <AppLayout><SchoolAttendance /></AppLayout>
                 </RoleBasedRoute>
               } />
 
@@ -271,6 +290,16 @@ const App = () => (
               <Route path="/my-timetable" element={
                 <RoleBasedRoute allowedRoles={['teacher']}>
                   <AppLayout><TeacherTimetable /></AppLayout>
+                </RoleBasedRoute>
+              } />
+              <Route path="/lesson-logs" element={
+                <RoleBasedRoute allowedRoles={['teacher']}>
+                  <AppLayout><LessonLogs /></AppLayout>
+                </RoleBasedRoute>
+              } />
+              <Route path="/teacher-attendance" element={
+                <RoleBasedRoute allowedRoles={['teacher']}>
+                  <AppLayout><TeacherAttendance /></AppLayout>
                 </RoleBasedRoute>
               } />
               <Route path="/assignments" element={
@@ -378,7 +407,7 @@ const App = () => (
                 </RoleBasedRoute>
               } />
               <Route path="/payments" element={
-                <RoleBasedRoute allowedRoles={['parent', 'accountant']}>
+                <RoleBasedRoute allowedRoles={['parent']}>
                   <MobileRoute><Payments /></MobileRoute>
                 </RoleBasedRoute>
               } />
@@ -395,6 +424,23 @@ const App = () => (
               <Route path="/parent-profile" element={
                 <RoleBasedRoute allowedRoles={['parent']}>
                   <MobileRoute><ParentProfile /></MobileRoute>
+                </RoleBasedRoute>
+              } />
+
+              {/* Accountant routes */}
+              <Route path="/accountant-payments" element={
+                <RoleBasedRoute allowedRoles={['accountant']}>
+                  <AppLayout><AccountantPayments /></AppLayout>
+                </RoleBasedRoute>
+              } />
+              <Route path="/tuition" element={
+                <RoleBasedRoute allowedRoles={['accountant']}>
+                  <AppLayout><AccountantTuition /></AppLayout>
+                </RoleBasedRoute>
+              } />
+              <Route path="/financial-reports" element={
+                <RoleBasedRoute allowedRoles={['accountant']}>
+                  <AppLayout><AccountantReports /></AppLayout>
                 </RoleBasedRoute>
               } />
 

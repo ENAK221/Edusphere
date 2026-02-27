@@ -26,9 +26,9 @@ export default function StudentTimetable() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<TimetableEntry | null>(null);
   
-  // For demo, we use class id "1" (Terminale S1)
+  // For demo, we use class id "c10" (5ème A)
   // In a real app, this would come from the student's enrolled class
-  const classId = '1'; 
+  const classId = 'c10';
 
   // Get class info
   const classInfo = mockClasses.find(c => c.id === classId);

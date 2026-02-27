@@ -13,7 +13,6 @@ import {
   CreditCard,
   BarChart3,
   Shield,
-  Puzzle,
   School,
   UserCog,
   ClipboardList,
@@ -29,7 +28,8 @@ import {
   BookMarked,
   TrendingUp,
   History,
-  User
+  User,
+  UserPlus
 } from 'lucide-react';
 
 export interface NavItem {
@@ -55,7 +55,6 @@ export const navigationByRole: Record<UserRole, NavGroup[]> = {
       label: 'Gestion',
       items: [
         { title: 'Écoles', url: '/schools', icon: Building2 },
-        { title: 'Modules', url: '/modules', icon: Puzzle },
         { title: 'Admins École', url: '/school-admins', icon: UserCog },
       ],
     },
@@ -91,9 +90,11 @@ export const navigationByRole: Record<UserRole, NavGroup[]> = {
         { title: 'Emplois du Temps', url: '/timetables', icon: CalendarDays },
       ],
     },
-    {
+{
       label: 'Pédagogie',
       items: [
+        { title: 'Cahier de Texte', url: '/school-lesson-logs', icon: BookMarked },
+        { title: 'Présences', url: '/school-attendance', icon: ClipboardCheck },
         { title: 'Devoirs', url: '/school-assignments', icon: ClipboardList },
         { title: 'Compositions', url: '/school-exams', icon: FileText },
         { title: 'Bulletins', url: '/school-bulletins', icon: Award },
@@ -110,31 +111,9 @@ export const navigationByRole: Record<UserRole, NavGroup[]> = {
     {
       label: 'Administration',
       items: [
+        { title: 'Inscriptions', url: '/enrollments', icon: UserPlus },
         { title: 'Rapports', url: '/reports', icon: FileBarChart },
         { title: 'Paramètres', url: '/settings', icon: Settings },
-      ],
-    },
-  ],
-  director: [
-    {
-      label: 'Tableau de bord',
-      items: [
-        { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-      ],
-    },
-    {
-      label: 'Pédagogie',
-      items: [
-        { title: 'Classes', url: '/classes', icon: School },
-        { title: 'Enseignants', url: '/teachers', icon: Users },
-        { title: 'Bulletins', url: '/bulletins', icon: Award },
-      ],
-    },
-    {
-      label: 'Suivi',
-      items: [
-        { title: 'Statistiques', url: '/stats', icon: TrendingUp },
-        { title: 'Discipline', url: '/discipline', icon: ClipboardList },
       ],
     },
   ],
@@ -150,6 +129,8 @@ export const navigationByRole: Record<UserRole, NavGroup[]> = {
       items: [
         { title: 'Mes Classes', url: '/my-classes', icon: School },
         { title: 'Emploi du Temps', url: '/my-timetable', icon: CalendarDays },
+        { title: 'Cahier de Texte', url: '/lesson-logs', icon: BookMarked },
+        { title: 'Présences', url: '/teacher-attendance', icon: ClipboardCheck },
         { title: 'Devoirs', url: '/assignments', icon: ClipboardList },
         { title: 'Compositions', url: '/exams', icon: FileText },
         { title: 'Notes', url: '/grades', icon: Award },
@@ -235,7 +216,7 @@ export const navigationByRole: Record<UserRole, NavGroup[]> = {
     {
       label: 'Finances',
       items: [
-        { title: 'Paiements', url: '/payments', icon: CreditCard },
+        { title: 'Paiements', url: '/accountant-payments', icon: CreditCard },
         { title: 'Scolarité', url: '/tuition', icon: FileText },
         { title: 'Rapports', url: '/financial-reports', icon: BarChart3 },
       ],
@@ -261,7 +242,6 @@ export const mobileNavItems: Record<UserRole, { label: string; icon: React.Compo
   ],
   super_admin: [],
   school_admin: [],
-  director: [],
   teacher: [],
   accountant: [],
 };
