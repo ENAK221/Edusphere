@@ -1,4 +1,4 @@
-// Types for Enrollment Management
+// Types pour la gestion des inscriptions
 
 export type EnrollmentType = 'new' | 're_enrollment';
 
@@ -12,7 +12,7 @@ export type AdministrativeStatus = 'pending' | 'completed' | 'verified';
 
 export type PedagogicalStatus = 'pending' | 'completed' | 'assigned';
 
-// Enrollment Period for planning inscriptions
+// Période d'inscription pour la planification des inscriptions
 export interface EnrollmentPeriod {
   id: string;
   name: string;
@@ -24,7 +24,7 @@ export interface EnrollmentPeriod {
   description?: string;
 }
 
-// Student Information for enrollment
+// Informations sur l'étudiant pour l'inscription
 export interface EnrollmentStudentInfo {
   firstName: string;
   lastName: string;
@@ -37,7 +37,7 @@ export interface EnrollmentStudentInfo {
   previousClass?: string;
 }
 
-// Parent Information for enrollment
+// Informations sur le parent pour l'inscription
 export interface EnrollmentParentInfo {
   firstName: string;
   lastName: string;
@@ -48,7 +48,7 @@ export interface EnrollmentParentInfo {
   isGuardian: boolean;
 }
 
-// Class assignment
+// Attribution de classe
 export interface EnrollmentClassAssignment {
   classId: string;
   className: string;
@@ -57,7 +57,7 @@ export interface EnrollmentClassAssignment {
   currentStudents: number;
 }
 
-// Payment Information
+// Informations de paiement
 export interface EnrollmentPayment {
   id: string;
   amount: number;
@@ -69,7 +69,7 @@ export interface EnrollmentPayment {
   notes?: string;
 }
 
-// Main Enrollment
+// Inscription principale
 export interface Enrollment {
   id: string;
   enrollmentNumber: string;
@@ -78,25 +78,25 @@ export interface Enrollment {
   academicYear: string;
   periodId: string;
   
-  // Timestamps
+  // Horodatages
   createdAt: string;
   updatedAt: string;
   confirmedAt?: string;
   
-  // Administrative
+  // Administratif
   administrativeStatus: AdministrativeStatus;
   studentInfo: EnrollmentStudentInfo;
   parentInfo: EnrollmentParentInfo;
   
-  // Pedagogical
+  // Pédagogique
   pedagogicalStatus: PedagogicalStatus;
   classAssignment?: EnrollmentClassAssignment;
   selectedSubjects?: string[];
   
-  // Payment
+  // Paiement
   payment: EnrollmentPayment;
   
-  // Student ID (for re-enrollment)
+  // ID de l'étudiant (pour la réinscription)
   existingStudentId?: string;
 }
 

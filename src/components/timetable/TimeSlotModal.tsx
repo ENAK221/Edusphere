@@ -75,7 +75,7 @@ export function TimeSlotModal({
   });
   const [conflict, setConflict] = useState<{ hasConflict: boolean; message: string }>({ hasConflict: false, message: '' });
 
-  // Reset form when modal opens with new data
+  // Réinitialiser le formulaire lorsque la modal s'ouvre avec de nouvelles données
   useEffect(() => {
     if (open) {
       if (entry && mode === 'edit') {
@@ -102,7 +102,7 @@ export function TimeSlotModal({
     }
   }, [open, entry, mode, initialDay, initialTimeSlot, initialClassId]);
 
-  // Check for conflicts when relevant fields change
+  // Vérifier les conflits lorsque les champs pertinents changent
   useEffect(() => {
     if (mode === 'create' && formData.classId && formData.teacherId && formData.day && formData.timeSlotId) {
       const result = checkTimeSlotConflict(
@@ -126,7 +126,7 @@ export function TimeSlotModal({
 
   const handleSubmit = () => {
     if (conflict.hasConflict) {
-      return; // Don't save if there's a conflict
+      return; // Ne pas sauvegarder s'il y a un conflit
     }
     onSave(formData);
     onOpenChange(false);
@@ -379,7 +379,7 @@ export function TimeSlotModal({
   );
 }
 
-// Confirmation Dialog for Deletion
+// Boîte de dialogue de confirmation pour la suppression
 interface ConfirmDeleteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;

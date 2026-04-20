@@ -1,4 +1,4 @@
-// Types for Lesson Logbook (Cahier de texte)
+// Types pour le Cahier de texte (Lesson Logbook)
 
 export interface LessonLog {
   id: string;

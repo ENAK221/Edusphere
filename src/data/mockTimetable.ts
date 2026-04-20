@@ -75,7 +75,7 @@ export const mockTimetables: Timetable[] = [
   },
 ];
 
-// Helper function to check for time slot conflicts (matches TimeSlotModal usage)
+// Fonction d'aide pour vérifier les conflits de créneaux horaires (correspond à l'utilisation de TimeSlotModal)
 export function checkTimeSlotConflict(
   day: string,
   timeSlotId: string,
@@ -93,19 +93,19 @@ export function checkTimeSlotConflict(
   const newStart = parseInt(newStartTime.replace(':', ''));
   const newEnd = parseInt(newEndTime.replace(':', ''));
 
-  // Check against all timetable entries
+  // Vérifier tous les entrées d'emploi du temps
   for (const timetable of mockTimetables) {
     for (const entry of timetable.entries) {
-      // Skip if same entry we're editing
+      // Ignorer si c'est la même entrée en cours d'édition
       if (excludeEntryId && entry.id === excludeEntryId) continue;
       
-      // Check same day
+      // Vérifier le même jour
       if (entry.day !== day) continue;
       
       const entryStart = parseInt(entry.timeSlot.startTime.replace(':', ''));
       const entryEnd = parseInt(entry.timeSlot.endTime.replace(':', ''));
       
-      // Check teacher conflict
+      // Vérifier le conflit d'enseignant
       if (entry.teacherId === teacherId) {
         if (newStart < entryEnd && newEnd > entryStart) {
           return { 
@@ -115,7 +115,7 @@ export function checkTimeSlotConflict(
         }
       }
       
-      // Check class conflict
+      // Vérifier le conflit de classe
       if (entry.classId === classId) {
         if (newStart < entryEnd && newEnd > entryStart) {
           return { 
@@ -130,7 +130,7 @@ export function checkTimeSlotConflict(
   return { hasConflict: false, message: '' };
 }
 
-// Get teacher's timetable
+// Obtenir l'emploi du temps de l'enseignant
 export function getTeacherTimetable(teacherId: string): TimetableEntry[] {
   const entries: TimetableEntry[] = [];
   for (const timetable of mockTimetables) {
@@ -143,7 +143,7 @@ export function getTeacherTimetable(teacherId: string): TimetableEntry[] {
   return entries;
 }
 
-// Get student's timetable
+// Obtenir l'emploi du temps de l'étudiant
 export function getStudentTimetable(classId: string): TimetableEntry[] {
   const entries: TimetableEntry[] = [];
   for (const timetable of mockTimetables) {
@@ -154,10 +154,10 @@ export function getStudentTimetable(classId: string): TimetableEntry[] {
   return entries;
 }
 
-// Get class timetable
+// Obtenir l'emploi du temps de la classe
 export function getClassTimetable(classId: string, semesterId?: string): TimetableEntry[] {
   if (semesterId) {
-    // Filter by semester if provided
+    // Filtrer par semestre si fourni
     const entries: TimetableEntry[] = [];
     for (const timetable of mockTimetables) {
       if (timetable.classId === classId && timetable.semesterId === semesterId) {
@@ -169,7 +169,7 @@ export function getClassTimetable(classId: string, semesterId?: string): Timetab
   return getStudentTimetable(classId);
 }
 
-// Get child's timetable (for parent view)
+// Obtenir l'emploi du temps de l'enfant (pour la vue parent)
 export function getChildTimetable(childId: string, classId: string): TimetableEntry[] {
   return getStudentTimetable(classId);
 }

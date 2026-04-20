@@ -4,6 +4,19 @@ D'après le document UML, voici tous les modules du système EduSphere:
 
 ---
 
+## 🔐 MODULE 0: Authentification des Utilisateurs
+
+| Fonctionnalité | Description |
+|----------------|-------------|
+| Connexion | Authentification des utilisateurs avec email/mot de passe |
+| Déconnexion | Fermeture de session sécurisée |
+| Réinitialisation du mot de passe | Processus de récupération de mot de passe |
+| Gestion des rôles | Attribution et vérification des permissions par rôle |
+| Authentification multi-facteurs | Sécurité renforcée (optionnel) |
+| Sessions persistantes | Gestion des sessions utilisateur |
+
+---
+
 ## 🔵 MODULE 1: Gestion des Écoles (Super Admin)
 
 | Fonctionnalité | Description |

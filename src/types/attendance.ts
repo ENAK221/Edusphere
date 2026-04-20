@@ -1,4 +1,4 @@
-// Types for Attendance Management with QR Code
+// Types pour la gestion de présence avec code QR
 
 export interface StudentAttendance {
   id: string;
